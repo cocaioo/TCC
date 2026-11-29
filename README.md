@@ -44,6 +44,69 @@ O [relatório técnico](docs/relatorio-tecnico.pdf) resume a implementação e a
 
 ## Como executar
 
+### Portal de pesquisa
+
+O portal da [issue #1](https://github.com/cocaioo/TCC/issues/1) tem três páginas sem login.
+`frontend/` contém as páginas e os recursos do navegador. `backend/` contém o servidor,
+os avisos por e-mail, a execução das rodadas e a publicação. Os scripts Python na raiz
+continuam sendo o pipeline de pesquisa e podem ser executados separadamente.
+
+Da raiz do projeto, inicie o portal e abra [http://127.0.0.1:8000](http://127.0.0.1:8000):
+
+```powershell
+.venv\Scripts\python.exe -m backend.servidor
+```
+
+Em outro terminal, gere um CSV de demonstração, envie-o na página **Enviar dados** e copie
+o protocolo retornado. O pesquisador encontra o arquivo recebido em
+`data/portal/privado/envios/<protocolo>/recebido.csv`.
+
+```powershell
+New-Item -ItemType Directory -Force data | Out-Null
+.venv\Scripts\python.exe -m backend.cli gerar-sintetica data/demo-portal.csv
+.venv\Scripts\python.exe -m backend.cli envios
+.venv\Scripts\python.exe -m backend.cli analisar data/demo-portal.csv --sintetica --protocolo PROTOCOLO
+```
+
+Use o protocolo exibido no lugar de `PROTOCOLO`. Nesse exemplo o CSV sintético já está preparado.
+Em uma análise real, envie ao comando o caminho do CSV preparado pelo pesquisador. O terminal
+mostra o identificador e a etapa atual da rodada. A análise independe da aba do navegador.
+Use `python -m backend.cli rodadas` para consultar o estado de outro terminal e
+`data/portal/privado/rodadas/<rodada>/execucao.log` para ver detalhes de uma falha.
+
+Após revisar a rodada, publique-a explicitamente:
+
+```powershell
+.venv\Scripts\python.exe -m backend.cli publicar RODADA
+```
+
+Use o identificador exibido no lugar de `RODADA`. Para uma rodada real, forneça também
+`--conclusao "Conclusão revisada do teste reservado"`. A página **Resultados** lê somente os
+artefatos agregados publicados em `data/portal/publicado/`. Ela não tem rotas para os arquivos privados.
+
+Para os avisos por e-mail, configure no processo que serve o formulário
+`TCC_SMTP_HOST`, `TCC_SMTP_FROM` e `TCC_SMTP_TO`. A porta padrão é 587 e o STARTTLS
+fica ativo. Se necessário, defina `TCC_SMTP_PORT`, `TCC_SMTP_USER` e `TCC_SMTP_PASSWORD`.
+O estado do aviso aparece em `backend.cli envios`. Para repetir uma tentativa, execute
+`python -m backend.cli notificar PROTOCOLO` no mesmo ambiente de configuração.
+
+Como alternativa às variáveis de configuração, use `data/portal/smtp.json` (ou
+`smtp.json` dentro de `TCC_DATA_DIR`) com as chaves `host`, `port`, `from`, `to`
+e `user`. O arquivo local fica fora do Git. Em contas que usam senha de app, inicie
+com `python -m backend.servidor --senha-smtp` para informar a senha sem eco no terminal,
+ou disponibilize `TCC_SMTP_PASSWORD` no ambiente do serviço. O SMTP autenticado
+envia apenas o protocolo do envio.
+
+A página de resultados acompanha a revisão, o processamento e a publicação.
+O status público informa somente a fase geral. As rodadas já publicadas continuam
+disponíveis durante uma nova análise.
+
+No ambiente institucional, defina `TCC_DATA_DIR` para apontar para o armazenamento protegido.
+Use `backend.servidor --publico` na instância de consulta para desabilitar o upload e dê a essa
+instância acesso apenas às publicações e ao front-end. O servidor local serve em loopback por padrão.
+
+### Pipeline de pesquisa
+
 Os comandos são para Windows (PowerShell), a partir da pasta do projeto. Veja o [guia de execução](docs/execucao.md) para contratos, saídas e limitações.
 
 ```powershell
