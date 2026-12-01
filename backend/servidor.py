@@ -13,8 +13,9 @@ from urllib.parse import urlsplit
 from .notificacoes import notificar
 from .storage import FRONTEND, MAX_CSV_BYTES, PUBLIC, andamento_publico, ler_json, receber_csv
 
-PAGES = {"/": "index.html", "/resultados": "resultados.html", "/metodologia": "metodologia-v1.html",
-         "/metodologia/v1": "metodologia-v1.html"}
+PAGES = {"/": "index.html", "/index.html": "index.html",
+         "/resultados": "resultados.html", "/resultados.html": "resultados.html",
+         "/metodologia": "metodologia-v1.html", "/metodologia-v1.html": "metodologia-v1.html"}
 ASSETS = {"/assets/portal.css": ("assets/portal.css", "text/css; charset=utf-8"),
           "/assets/envio.js": ("assets/envio.js", "text/javascript; charset=utf-8"),
           "/assets/resultados.js": ("assets/resultados.js", "text/javascript; charset=utf-8")}
@@ -50,6 +51,10 @@ class Portal(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if path in PAGES:
             self.send_file(FRONTEND / PAGES[path], "text/html; charset=utf-8")
+        elif path == "/metodologia/v1":
+            self.send_response(302)
+            self.send_header("Location", "/metodologia-v1.html")
+            self.end_headers()
         elif path in ASSETS:
             name, content_type = ASSETS[path]
             self.send_file(FRONTEND / name, content_type)

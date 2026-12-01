@@ -174,7 +174,12 @@ async function refreshResults() {
   if (checking) return;
   checking = true;
   try {
-    const response = await fetch("/api/andamento");
+    const response = await fetch("api/andamento");
+    if (response.status === 404) {
+      clearInterval(refreshTimer);
+      set("results-status", "A consulta de rodadas requer o servidor de pesquisa.");
+      return;
+    }
     if (!response.ok) throw new Error();
     const {estado, rodadas} = await response.json();
     const [title, description] = progress[estado] ?? progress.inativo;
@@ -213,5 +218,5 @@ async function refreshResults() {
   }
 }
 
+const refreshTimer = setInterval(refreshResults, 5000);
 refreshResults();
-setInterval(refreshResults, 5000);

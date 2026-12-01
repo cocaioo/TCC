@@ -49,7 +49,7 @@ form.addEventListener("submit", async event => {
   submit.textContent = "Enviando…";
   error.textContent = "";
   try {
-    const response = await fetch("/api/envios", {
+    const response = await fetch("api/envios", {
       method: "POST",
       headers: {"Content-Type": "text/csv"},
       body: file
@@ -72,9 +72,9 @@ form.addEventListener("submit", async event => {
 });
 
 try {
-  const response = await fetch("/api/config");
-  if (!response.ok) throw new Error();
-  const config = await response.json();
+  const response = await fetch("api/config");
+  if (!response.ok && response.status !== 404) throw new Error();
+  const config = response.ok ? await response.json() : {envio_disponivel: false};
   form.hidden = !config.envio_disponivel;
   availability.textContent = config.envio_disponivel ? "" : "Envio disponível no ambiente de pesquisa.";
 } catch {
