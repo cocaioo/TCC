@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enviar dados · Pesquisa Neonatal</title>
+  <link rel="stylesheet" href="assets/portal.css">
+  <script type="module" src="assets/envio.js"></script>
+</head>
+<body class="portal">
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="./"><span class="emblem" aria-hidden="true">+</span>Pesquisa Neonatal</a>
+    <nav class="links" aria-label="Navegação principal">
+      <a href="./" aria-current="page">Enviar dados</a>
+      <a href="resultados.html">Resultados</a>
+      <a href="metodologia-v1.html">Metodologia</a>
+    </nav>
+  </div></header>
+  <main id="conteudo">
+    <header class="intro"><h1>Enviar dados</h1><p>Encaminhe um arquivo CSV para a equipe do estudo sobre sepse neonatal tardia.</p></header>
+    <div class="upload-grid">
+      <section class="card upload-card">
+        <h2>Anexar arquivo</h2>
+        <p id="availability" class="muted" role="status">Verificando disponibilidade do envio…</p>
+        <form id="upload" hidden>
+          <div id="drop" class="drop">
+            <span class="file-symbol" aria-hidden="true">↥</span>
+            <p id="drop-instruction"><strong>Arraste um CSV até aqui</strong></p>
+            <input id="arquivo" class="file-input" type="file" accept=".csv,text/csv" aria-describedby="drop-instruction upload-guide">
+            <label class="file-choice" for="arquivo">Escolher arquivo</label>
+            <p id="upload-guide" class="small muted">CSV em UTF-8, com cabeçalho e até 10 MB.</p>
+          </div>
+          <p id="selected" class="small muted" aria-live="polite"></p>
+          <p id="upload-error" class="error" role="alert"></p>
+          <button id="submit" class="primary" type="submit" disabled>Enviar CSV</button>
+          <div id="receipt" class="receipt" role="status" hidden>
+            <strong>Envio recebido</strong><p>Protocolo <code id="protocol"></code></p><p>Aguardando revisão do pesquisador.</p>
+          </div>
+        </form>
+      </section>
+      <aside class="upload-steps"><h2>Depois do envio</h2>
+        <ol class="process">
+          <li><span aria-hidden="true">1</span><div><strong>Confirmação</strong><p class="muted small">Você recebe o protocolo. O pesquisador é avisado.</p></div></li>
+          <li><span aria-hidden="true">2</span><div><strong>Revisão e análise</strong><p class="muted small">O pesquisador prepara a base e inicia o processamento.</p></div></li>
+          <li><span aria-hidden="true">3</span><div><strong>Publicação</strong><p class="muted small">Os resultados agregados ficam disponíveis após revisão.</p></div></li>
+        </ol>
+      </aside>
+    </div>
+    <footer class="footer">TCC · Predição de sepse neonatal tardia</footer>
+  </main>
+</body>
+</html>

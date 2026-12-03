@@ -6,3 +6,5 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 *.pdf
+!docs/material-de-estudo.pdf
+!docs/relatorio-tecnico.pdf

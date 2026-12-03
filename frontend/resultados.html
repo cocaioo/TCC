@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resultados · Pesquisa Neonatal</title>
+  <link rel="stylesheet" href="assets/portal.css">
+  <script type="module" src="assets/resultados.js"></script>
+</head>
+<body class="portal">
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="./"><span class="emblem" aria-hidden="true">+</span>Pesquisa Neonatal</a>
+    <nav class="links" aria-label="Navegação principal">
+      <a href="./">Enviar dados</a>
+      <a href="resultados.html" aria-current="page">Resultados</a>
+      <a href="metodologia-v1.html">Metodologia</a>
+    </nav>
+  </div></header>
+  <main id="conteudo">
+    <header class="intro"><h1>Resultados do estudo</h1><p>Consulte as rodadas publicadas e compare o desempenho dos modelos.</p></header>
+    <section id="progress-panel" class="card progress-panel" aria-label="Andamento da análise" hidden>
+      <span id="progress-spinner" class="progress-spinner" aria-hidden="true"></span>
+      <div role="status" aria-atomic="true">
+        <h2 id="progress-title"></h2>
+        <p id="progress-description" class="muted"></p>
+      </div>
+    </section>
+    <p id="results-status" role="status">Carregando rodadas publicadas…</p>
+    <p id="results-error" class="error" role="alert"></p>
+    <div id="round-control" class="filters" hidden><label>Rodada publicada<select id="round"></select></label></div>
+    <article id="report" hidden>
+      <section class="card research-answer">
+        <p class="notice">Pergunta de pesquisa</p>
+        <h2>Algoritmos de aprendizado de máquina treinados com dados do prontuário eletrônico conseguem predizer a ocorrência de sepse neonatal tardia em recém-nascidos internados na UTIN com desempenho adequado?</h2>
+        <div class="answer-detail"><h3>Resultado no teste reservado</h3><p id="answer"></p><p id="conclusion" class="muted"></p></div>
+      </section>
+      <p id="round-meta" class="run muted"></p><p class="run"><a id="method-link">Consultar metodologia da rodada</a></p>
+      <div class="stats">
+        <div class="stat"><span>Modelo selecionado</span><b id="winner"></b></div>
+        <div class="stat"><span>Sensibilidade</span><b id="sensitivity"></b><span id="sensitivity-ci" class="small muted"></span></div>
+        <div class="stat"><span>Casos perdidos</span><b id="missed"></b></div>
+      </div>
+      <section class="card section">
+        <h2>Comparação dos oito modelos</h2>
+        <div class="filters">
+          <label>Etapa<select id="stage"><option value="teste">Teste reservado</option><option value="validacao">Validação cruzada aninhada</option></select></label>
+          <label>Desbalanceamento<select id="mode"><option value="nenhum">Sem ajuste</option><option value="class_weight">Pesos de classe</option><option value="smote">SMOTE</option></select></label>
+        </div>
+        <div class="table-scroll" role="region" aria-label="Comparação dos modelos" tabindex="0"><table>
+          <caption id="comparison-caption" class="table-caption"></caption>
+          <thead><tr><th scope="col">Modelo</th><th scope="col">F1</th><th scope="col">AUROC</th><th scope="col">Acurácia</th><th scope="col">Precisão</th><th scope="col">Sensibilidade</th><th scope="col">Especificidade</th><th scope="col">Hiperparâmetros</th></tr></thead>
+          <tbody id="comparison"></tbody>
+        </table></div>
+      </section>
+      <div class="charts section">
+        <figure class="card"><h2>Curvas ROC por modelo</h2><img id="roc" alt="" decoding="async"><figcaption id="roc-caption" class="small muted"></figcaption></figure>
+        <section class="card">
+          <h2>Matriz de confusão</h2><p id="matrix-caption" class="small muted"></p>
+          <table class="matrix"><thead><tr><th scope="col">Desfecho real</th><th scope="col">Predito sem sepse</th><th scope="col">Predito com sepse</th></tr></thead>
+          <tbody><tr><th scope="row">Sem sepse</th><td id="vn"></td><td id="fp"></td></tr><tr><th scope="row">Com sepse</th><td id="fn"></td><td id="vp"></td></tr></tbody></table>
+        </section>
+      </div>
+      <section class="card section">
+        <h2>Intervalos de confiança do modelo selecionado</h2>
+        <p class="small muted">Bootstrap no teste reservado, com o modelo fixo.</p>
+        <table><thead><tr><th scope="col">Métrica</th><th scope="col">Estimativa</th><th scope="col">IC 95%</th></tr></thead><tbody id="intervals"></tbody></table>
+        <p class="small muted">A matriz e os intervalos aplicam o limiar indicado acima. A tabela comparativa usa a classificação padrão de cada estimador.</p>
+      </section>
+      <section class="card section">
+        <h2>Importância global das variáveis</h2><p class="small muted">Média dos valores absolutos de SHAP no teste reservado.</p>
+        <table><thead><tr><th scope="col">Variável</th><th scope="col">Importância média absoluta</th></tr></thead><tbody id="importance"></tbody></table>
+      </section>
+    </article>
+    <footer class="footer">TCC · Predição de sepse neonatal tardia</footer>
+  </main>
+</body>
+</html>

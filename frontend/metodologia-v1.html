@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metodologia · Pesquisa Neonatal</title>
+  <link rel="stylesheet" href="assets/portal.css">
+</head>
+<body class="portal">
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top"><div class="top-inner">
+    <a class="brand" href="./"><span class="emblem" aria-hidden="true">+</span>Pesquisa Neonatal</a>
+    <nav class="links" aria-label="Navegação principal">
+      <a href="./">Enviar dados</a>
+      <a href="resultados.html">Resultados</a>
+      <a href="metodologia-v1.html" aria-current="page">Metodologia</a>
+    </nav>
+  </div></header>
+  <main id="conteudo">
+<section id="metodologia" aria-labelledby="methods-title">
+  <header class="intro"><div class="notice">Protocolo do estudo · Versão v1</div><h1 id="methods-title">Metodologia</h1><p>Da definição da coorte à publicação dos resultados. Consulte as etapas e as decisões ainda pendentes.</p></header>
+  <div class="method-layout">
+    <aside class="card method-index"><h2>Nesta página</h2><nav aria-label="Seções da metodologia">
+      <a href="#coorte">Desenho e população</a><a href="#base">Coleta e pré-processamento</a><a href="#treino">Treino e validação</a><a href="#avaliacao">Avaliação e explicabilidade</a><a href="#reproducao">Limitações e reprodução</a>
+    </nav></aside>
+    <div class="method-sections">
+      <article id="coorte"><h2>Desenho e população</h2>
+        <p>Estudo retrospectivo de recém-nascidos internados em UTIN entre 2023 e 2025. A unidade de análise é o recém-nascido, com uma linha por registro de estudo. O desfecho é binário e indica a ocorrência de sepse neonatal tardia durante a internação, conforme a definição do protocolo.</p>
+        <h3>Pergunta de pesquisa</h3>
+        <p>Os algoritmos treinados com dados do prontuário eletrônico conseguem predizer a ocorrência de sepse neonatal tardia em recém-nascidos internados na UTIN com desempenho adequado?</p>
+        <h3>Critérios do protocolo</h3>
+        <p>Inclui internações acima de 72 horas, idade gestacional de pelo menos 22 semanas e registro em prontuário eletrônico. Os critérios incluem ausência de sepse precoce e excluem situações descritas no protocolo, como malformações congênitas graves e ausência de preditores essenciais.</p>
+        <h3>Variáveis candidatas</h3>
+        <p>Dados demográficos e do parto, informações clínicas e da internação, exames laboratoriais, dados microbiológicos e escores clínicos. O dicionário da rodada deve indicar fonte, unidade, codificação, janela temporal e critério de inclusão de cada variável.</p>
+      </article>
+      <article id="base"><h2>Coleta e pré-processamento</h2>
+        <p>A origem prevista é o prontuário eletrônico SOUL MV. O pesquisador revisa o CSV antes da execução, verifica um registro por recém-nascido, confere o desfecho e documenta exclusões e ajustes. O identificador do estudo e o desfecho ficam fora do conjunto de preditores.</p>
+        <p>A execução atual recebe preditores numéricos, preenchidos e finitos. Quando definidas, as transformações que aprendem parâmetros, como imputação ou normalização, deverão ser ajustadas no treino de cada dobra e reaplicadas à respectiva validação. No teste final, esses parâmetros deverão vir apenas do conjunto de treino.</p>
+        <p class="method-pending"><strong>A definir quando a base real chegar.</strong> Momento da previsão, horizonte de previsão, regra temporal para recém-nascidos sem suspeita registrada e tratamento dos valores ausentes. Variáveis observadas após o momento em que a predição seria feita podem causar vazamento temporal.</p>
+      </article>
+      <article id="treino"><h2>Treino e validação</h2>
+        <p>A divisão estratificada reserva 80% para treino e 20% para teste. A execução registra a semente para reprodução. O teste fica reservado enquanto as configurações são escolhidas.</p>
+        <h3>Algoritmos e desbalanceamento</h3>
+        <p>Regressão logística, Naive Bayes, K-vizinhos mais próximos, árvore de decisão, Random Forest, Gradient Boosting, XGBoost e rede neural MLP. São considerados três modos. Sem ajuste, com pesos de classe onde há suporte e com SMOTE aplicado dentro do treino de cada dobra.</p>
+        <h3>Busca de hiperparâmetros</h3>
+        <p>A busca em grade escolhe hiperparâmetros por F1, com AUROC como desempate. Na validação aninhada, cada uma das cinco dobras externas tem uma busca interna de cinco dobras. A comparação usa a média das dobras externas. O estimador avaliado no teste é reajustado em todo o treino com os hiperparâmetros da busca simples.</p>
+      </article>
+      <article id="avaliacao"><h2>Avaliação e explicabilidade</h2>
+        <p>A combinação vencedora de modelo e desbalanceamento é definida pela validação antes da leitura do teste. As seis métricas são apresentadas para todas as combinações avaliadas. As curvas ROC mostram a relação entre sensibilidade e taxa de falsos positivos em diferentes limiares.</p>
+        <p class="method-pending"><strong>Prioridade de avaliação.</strong> Detectar o maior número possível de casos, acompanhando a sensibilidade, os falsos negativos e os falsos alertas. A sensibilidade-alvo e o volume aceitável de falsos alertas serão discutidos antes do teste final. Se for adotado outro limiar de alerta, ele será ajustado apenas no conjunto de desenvolvimento. A regra atual do pipeline usa F1 para selecionar o modelo.</p>
+        <h3>Métricas comparadas</h3>
+        <dl class="definitions">
+          <dt>Sensibilidade</dt><dd>Proporção de casos de sepse detectados entre todos os casos do conjunto avaliado.</dd>
+          <dt>Especificidade</dt><dd>Proporção de controles corretamente classificados entre todos os controles.</dd>
+          <dt>Precisão</dt><dd>Proporção de casos de sepse entre os registros que receberam alerta.</dd>
+          <dt>Acurácia</dt><dd>Proporção total de classificações corretas.</dd>
+          <dt>F1</dt><dd>Média harmônica da precisão e da sensibilidade.</dd>
+          <dt>AUROC</dt><dd>Área sob a curva ROC. Resume a capacidade de ordenar casos acima de controles ao variar o limiar.</dd>
+        </dl>
+        <h3>Modelo selecionado</h3>
+        <p>A matriz de confusão separa acertos, casos perdidos e falsos alertas. Na versão atual, ela considera alerta quando a probabilidade supera 0,5. Para os intervalos de confiança de 95%, o bootstrap reamostra os registros do teste com reposição e mantém o modelo fixo. A importância global é a média dos valores absolutos de SHAP de cada variável, na escala de probabilidade.</p>
+      </article>
+      <article id="reproducao"><h2>Limitações e reprodução</h2>
+        <p>Cada rodada publicada registra a versão da metodologia, a data, os tamanhos dos conjuntos, a proporção de casos, as configurações avaliadas, os hiperparâmetros selecionados e a semente da execução. A página pública exibe estatísticas agregadas.</p>
+        <p>Bootstrap com modelo fixo resume a incerteza da avaliação no conjunto de teste. SHAP descreve o comportamento do estimador. O estudo usa uma coorte retrospectiva e a interpretação se limita às condições em que os dados e o modelo foram avaliados.</p>
+        <p class="small muted">As rodadas sintéticas usam preditores artificiais numéricos e sem valores ausentes. O dicionário de variáveis clínicas e as unidades aguardam a base real.</p>
+      </article>
+    </div>
+  </div>
+</section>
+    <footer class="footer">TCC · Predição de sepse neonatal tardia</footer>
+  </main>
+</body>
+</html>
